@@ -30,6 +30,13 @@ function kind-up-cluster {
   echo "Running kind: [kind create cluster ${CLUSTER_CONTEXT[*]} ${KIND_OPT}]"
   kind create cluster "${CLUSTER_CONTEXT[@]}" ${KIND_OPT} || exit 1
 
+  if [[ -n "${EXPECTED_KUBERNETES:-}" ]]; then
+    local actual_version
+    actual_version=$(kubectl version -o json | jq -r '.serverVersion.gitVersion') || exit 1
+    echo "Kubernetes server version: ${actual_version}"
+    [[ "${actual_version}" == "${EXPECTED_KUBERNETES}" ]] || exit 1
+  fi
+
   echo
   check-images
 
