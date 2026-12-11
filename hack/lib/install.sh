@@ -27,8 +27,13 @@ VOLCANO_IMAGE_NAMES=(
 function kind-up-cluster {
   check-kind
 
-  echo "Running kind: [kind create cluster ${CLUSTER_CONTEXT[*]} ${KIND_OPT}]"
-  kind create cluster "${CLUSTER_CONTEXT[@]}" ${KIND_OPT} || exit 1
+  echo "Running kind: [kind create cluster ${CLUSTER_CONTEXT[*]} ${KIND_OPT} --retain]"
+  if ! kind create cluster "${CLUSTER_CONTEXT[@]}" ${KIND_OPT} --retain; then
+    if [[ -n "${ARTIFACTS_PATH:-}" ]]; then
+      kind export logs "${CLUSTER_CONTEXT[@]}" "$ARTIFACTS_PATH"
+    fi
+    exit 1
+  fi
 
   if [[ -n "${EXPECTED_KUBERNETES:-}" ]]; then
     local actual_version
