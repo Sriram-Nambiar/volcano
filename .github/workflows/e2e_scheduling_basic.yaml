@@ -67,7 +67,11 @@ jobs:
         run: |
           export ARTIFACTS_PATH=${{ github.workspace }}/e2e-scheduling-basic-logs
           config="$RUNNER_TEMP/e2e-kind.yaml"
-          sed -E "s|image: kindest/node:[^ ]+|image: $NODE_IMAGE|" hack/e2e-kind-config.yaml > "$config"
+          source_config=hack/e2e-kind-config.yaml
+          if [[ "$EXPECTED_KUBERNETES" == v1.35.* ]]; then
+            source_config=hack/e2e-kind-config-v1.35.yaml
+          fi
+          sed -E "s|image: kindest/node:[^ ]+|image: $NODE_IMAGE|" "$source_config" > "$config"
           export KIND_OPT="--config $config"
           make e2e-test-schedulingbase FORCE_REBUILD=false
 
